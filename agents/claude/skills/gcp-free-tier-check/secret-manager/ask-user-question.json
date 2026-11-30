@@ -1,0 +1,27 @@
+{
+  "questions": [
+    {
+      "question": "Secret Manager の課金対象バージョン（有効＋無効）が無料枠を超える見込みです（課金アカウント {{BILLING_ACCOUNT}} 全体で集計）。現在 {{CURRENT}} 個、追加後 {{AFTER}} 個、上限 {{LIMIT}} 個（{{SOURCE}}）。どう対処しますか？",
+      "header": "無料枠超過",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "旧バージョンを破棄する (Recommended)",
+          "description": "置き換え済みの {{DESTROY_LIST}} を破棄する。実行後は {{AFTER_DESTROY}} 個で、上限 {{LIMIT}} 個に{{FIT}}。不可逆。固定参照（versions/N、デプロイ設定の secretKeyRef）は未確認なので、破棄の前に確認する。"
+        },
+        {
+          "label": "1 つの JSON にまとめる",
+          "description": "関連するシークレットを 1 つに統合して、数を減らす。コード側の読み取りの修正が要る。"
+        },
+        {
+          "label": "GCP の外に置く",
+          "description": "別の保管先（例: Apps Script のスクリプトプロパティ）に置く。追加分が GCP から外れるので、現在の {{CURRENT}} 個のまま。用途によっては不向き。"
+        },
+        {
+          "label": "課金アカウントを分ける",
+          "description": "別の課金アカウントのプロジェクトに置いて、別枠にする。この課金アカウントは現在の {{CURRENT}} 個のまま。決済手段の登録が要る。アカウントやプロジェクトの数の上限は未確認。"
+        }
+      ]
+    }
+  ]
+}
