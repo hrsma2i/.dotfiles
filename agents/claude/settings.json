@@ -13,6 +13,8 @@
   },
   "effortLevel": "medium",
   "outputStyle": "Concise",
+  "model": "sonnet",
+  "agentPushNotifEnabled": true,
   "attribution": {
     "commit": "",
     "pr": ""
