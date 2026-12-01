@@ -12,6 +12,8 @@ class StepRow:
     title: str
     summary: str
     handler: str  # 色マークと担当名。コマンドがあれば添える
+    language: str  # 推奨する言語。スクリプト化しない手順は「-」
+    language_reason: str  # 推奨の根拠。スクリプト化しない手順は「-」
     tokens_now: str
     tokens_after: str  # スクリプト化しない手順は「-」
     saved: str  # スクリプト化しない手順は「-」
@@ -72,12 +74,12 @@ def table_separator(columns: int) -> str:
 
 
 def step_table(steps: list[StepRow], total: TotalRow) -> str:
-    rows = table_row("#", "処理", "概要", "担当", "トークン消費（現状）", "スクリプト化後", "5h枠の消費割合", "節約分")
-    rows += table_separator(8)
+    rows = table_row("#", "処理", "概要", "担当", "言語（推奨）", "言語の根拠", "トークン消費（現状）", "スクリプト化後", "5h枠の消費割合", "節約分")
+    rows += table_separator(10)
     for step in steps:
-        rows += table_row(step.number, step.title, step.summary, step.handler, step.tokens_now, step.tokens_after, step.share_5h, step.saved)
+        rows += table_row(step.number, step.title, step.summary, step.handler, step.language, step.language_reason, step.tokens_now, step.tokens_after, step.share_5h, step.saved)
     rows += table_row(
-        "", "1 回の合計", "トークン数はすべて未確認の見積もり", "",
+        "", "1 回の合計", "トークン数はすべて未確認の見積もり", "", "", "",
         total.tokens_now, total.tokens_after, total.share_5h, f"{total.saved}（{total.saved_ratio}）",
     )  # fmt: skip
     return rows

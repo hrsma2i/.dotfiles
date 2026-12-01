@@ -58,6 +58,9 @@ def main():
     processes = assignment_processes.load_process_assignment_token_estimation(
         args.in_process_assignment_token_estimation_json.read_text(encoding="utf-8")
     )
+    unsupported = sorted({process.language for process in processes if process.language not in (None, "python")})
+    if unsupported:
+        raise SystemExit(f"スクリプトの生成は python だけに対応している。未対応の言語: {unsupported}")
     _, groups = split_processes(processes)
     content = json.loads(args.in_skill_content_json.read_text(encoding="utf-8"))
 

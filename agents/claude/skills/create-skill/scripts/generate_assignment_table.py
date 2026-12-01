@@ -18,23 +18,10 @@ import json
 from helpers import assignment_processes
 from helpers.extract_ask_user_question_schema import extract_ask_user_question_schema
 from skill_scripting.file_options import FileArgumentParser, InputFile, OutputFile, add_file_option, build_command
-from skill_scripting.instruction import Rule, Step, render_instruction
+from skill_scripting.instruction import Step, render_instruction
 from helpers.measure_token_usage import measure_token_usage
 from helpers.scripts_dir import SCRIPTS_DIR
 from helpers.templates.plan_md import plan_md
-
-LANGUAGE_CHOICES = Rule(
-    "選択肢は 4 つまで。次の例から、内容に合う 4 つを選ぶ。ここに無い言語は、ユーザーが「その他」で回答できる",
-    rules=(
-        "python: 標準ライブラリだけで書けるなら依存なしで動く。JSON・ファイル処理やデータ集計に向く",
-        "node（TypeScript）: ユーザーが使っているログイン済み Chrome を CDP で操作したい処理。Google Apps Script（clasp）や Next.js など、TypeScript の資産があるとき",
-        "bash: gcloud などの CLI をつなぐだけの薄い処理。複雑な分岐やデータ処理には向かない",
-        "go: 並列化や速度が求められる処理。単一バイナリで配布したいとき",
-        "swift: OCR（Vision）など、Apple のフレームワークが要る処理。iOS・macOS アプリとの連携",
-        "DuckDB（SQL）: CSV など表データの集計・結合",
-    ),
-)
-
 
 def main():
     parser = FileArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -79,7 +66,7 @@ def main():
     )
 
     instruction = render_instruction(
-        "振り分けとスクリプトの言語を順に確認して、skill の内容を作成する。",
+        "振り分けと、処理ごとのスクリプトの言語を確認して、skill の内容を作成する。",
         (
             Step(
                 "振り分け表をユーザーに表示する",
@@ -100,16 +87,8 @@ def main():
             Step(
                 "回答を反映する",
                 rules=(
-                    f"「修正する」が選ばれたら、{args.in_process_assignment_token_estimation_json} を直して `{rerun_command}` を再実行し、表と質問を出し直す",
-                    "「この振り分けで進める」が選ばれたら、次の手順に進む",
-                ),
-            ),
-            Step(
-                "スクリプトの言語を質問する",
-                rules=(
-                    "振り分けの内容から推奨を決め、AskUserQuestion で質問する。推奨を先頭に置き、末尾に「（推奨）」を付けて、理由を description に書く",
-                    LANGUAGE_CHOICES,
-                    "回答は、この後のスクリプトの言語として使う",
+                    f"「修正する」が選ばれたら（言語だけの変更も含む）、{args.in_process_assignment_token_estimation_json} を直して `{rerun_command}` を再実行し、表と質問を出し直す",
+                    "「この振り分けと言語で進める」が選ばれたら、次の手順に進む",
                 ),
             ),
         ),
