@@ -140,15 +140,25 @@ if __name__ == "__main__":
 '''
 
 
-def render_skill_md(content: dict, groups) -> str:
-    allowed_tools = ", ".join(
-        f'Bash(uv run "${{CLAUDE_SKILL_DIR}}/scripts/{group.file_name}" *)'
-        for group in groups
-    )
+def render_skill_md(content: dict, groups, language: str = "python") -> str:
+    from helpers.render_skill_ts import TYPESCRIPT, build_node_command
+
+    if language == TYPESCRIPT:
+        allowed_tools = ", ".join(
+            f'Bash(node "${{CLAUDE_SKILL_DIR}}/scripts/{group.file_name}" *)'
+            for group in groups
+        )
+        build_first_command = build_node_command
+    else:
+        allowed_tools = ", ".join(
+            f'Bash(uv run "${{CLAUDE_SKILL_DIR}}/scripts/{group.file_name}" *)'
+            for group in groups
+        )
+        build_first_command = build_command
     first_command = None
     if groups:
         first = groups[0]
-        first_command = build_command(
+        first_command = build_first_command(
             Path("${CLAUDE_SKILL_DIR}/scripts") / first.file_name,
             None,
             [(InputFile(name), f"<{name} のパス>") for name in first.inputs]

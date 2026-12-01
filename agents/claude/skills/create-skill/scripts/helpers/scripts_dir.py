@@ -5,3 +5,5 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent
 # 生成する skill のスクリプトが、依存として参照する共通パッケージ（このスクリプトの 3 つ上のフォルダの skill-scripting）
 SKILL_SCRIPTING_DIR = SCRIPTS_DIR.parents[2] / "skill-scripting"
+# node（TypeScript）で生成するスクリプトが import する、skill-scripting の TypeScript 版
+SKILL_SCRIPTING_TS_DIR = SCRIPTS_DIR.parents[2] / "skill-scripting-ts"

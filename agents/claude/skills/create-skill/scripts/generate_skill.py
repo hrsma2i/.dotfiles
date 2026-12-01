@@ -15,7 +15,8 @@ import argparse
 import json
 
 from helpers import assignment_processes
-from helpers.render_skill import render_helper, render_script, render_skill_md
+from helpers import render_skill, render_skill_ts
+from helpers.render_skill_ts import TYPESCRIPT
 from helpers.script_groups import split_processes
 from helpers.scripts_dir import SCRIPTS_DIR
 from helpers.skill_content import find_problems
@@ -58,9 +59,14 @@ def main():
     processes = assignment_processes.load_process_assignment_token_estimation(
         args.in_process_assignment_token_estimation_json.read_text(encoding="utf-8")
     )
-    unsupported = sorted({process.language for process in processes if process.language not in (None, "python")})
+    languages = {process.language for process in processes if process.language}
+    unsupported = sorted(languages - {"python", TYPESCRIPT})
     if unsupported:
-        raise SystemExit(f"スクリプトの生成は python だけに対応している。未対応の言語: {unsupported}")
+        raise SystemExit(f"スクリプトの生成は python と {TYPESCRIPT} だけに対応している。未対応の言語: {unsupported}")
+    if len(languages) > 1:
+        raise SystemExit(f"スクリプトの言語は 1 つに揃える: {sorted(languages)}")
+    language = next(iter(languages), "python")
+    is_typescript = language == TYPESCRIPT
     _, groups = split_processes(processes)
     content = json.loads(args.in_skill_content_json.read_text(encoding="utf-8"))
 
@@ -92,22 +98,25 @@ def main():
     scripts_dir = args.out_skill_dir / "scripts"
     helpers_dir = scripts_dir / "helpers"
     helpers_dir.mkdir(parents=True, exist_ok=True)
-    (helpers_dir / "__init__.py").touch()
+    renderer = render_skill_ts if is_typescript else render_skill
+    extension = "ts" if is_typescript else "py"
+    if not is_typescript:
+        (helpers_dir / "__init__.py").touch()
     skill_md = args.out_skill_dir / "SKILL.md"
-    skill_md.write_text(render_skill_md(content, groups), encoding="utf-8")
+    skill_md.write_text(render_skill.render_skill_md(content, groups, language), encoding="utf-8")
     script_contents = {script["file"]: script for script in content["scripts"]}
     script_files = []
     for index, group in enumerate(groups):
         next_group = groups[index + 1] if index + 1 < len(groups) else None
         script_file = scripts_dir / group.file_name
         script_file.write_text(
-            render_script(group, next_group, script_contents[group.file_name]),
+            renderer.render_script(group, next_group, script_contents[group.file_name]),
             encoding="utf-8",
         )
         script_files.append(script_file)
         for process in group.processes:
-            (helpers_dir / f"{process.function}.py").write_text(
-                render_helper(process), encoding="utf-8"
+            (helpers_dir / f"{process.function}.{extension}").write_text(
+                renderer.render_helper(process), encoding="utf-8"
             )
 
     instruction = render_instruction(
