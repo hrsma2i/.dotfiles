@@ -1,0 +1,14 @@
+[project]
+name = "skill-scripting"
+version = "0.1.0"
+description = "skill のスクリプト用の共通部品（入出力ファイルの引数、メイン claude への指示の組み立て）"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# ソースを書き換えたとき、uv のキャッシュ済みのビルドを使い回さず、再ビルドさせる
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }]
