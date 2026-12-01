@@ -41,7 +41,6 @@ def main():
     add_file_option(parser, InputFile("process_assignment_token_estimation.json"), help="処理ごとの担当とトークン消費の見積もり")
     add_file_option(parser, OutputFile("assignment_plan.md"), help="振り分け表の出力先")
     add_file_option(parser, OutputFile("ask_user_question_schema.d.ts"), help="AskUserQuestion の型定義の出力先")
-    parser.add_argument("--session-id", help="現状の 1 回分として数えるセッション ID（jsonl のファイル名）。未指定なら 1 回分は未確認")
     parser.add_argument("--runs-per-month", type=int, default=4, help="月の想定実行回数（既定 4、未確認の仮定）")
     parser.add_argument("--runs-per-week", type=int, default=1, help="週の想定実行回数（既定 1、未確認の仮定）")
     args = parser.parse_args()
@@ -50,7 +49,7 @@ def main():
         args.in_process_assignment_token_estimation_json.read_text(encoding="utf-8")
     )
 
-    measurement = measure_token_usage(args.session_id)
+    measurement = measure_token_usage()
     extract_ask_user_question_schema(args.out_ask_user_question_schema_d_ts)
 
     report = assignment_processes.build_assignment_report(processes, measurement, args.runs_per_week, args.runs_per_month)

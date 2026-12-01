@@ -103,9 +103,7 @@ def after_tokens(process):
 def build_assignment_report(processes, measurement, runs_per_week, runs_per_month):
     now = sum(process.tokens_now for process in processes)
     after = sum(after_tokens(process) for process in processes)
-    # run_tokens は現状の 1 回分の実測値なので、見積もりトークンの比で各行とスクリプト化後に按分する
-    scaled = lambda tokens: None if measurement.run_tokens is None else measurement.run_tokens * tokens / now
-    share_5h = lambda tokens: percent_of(scaled(tokens), measurement.max_5h_tokens)
+    share_5h = lambda tokens: percent_of(tokens, measurement.max_5h_tokens)
 
     steps = [
         StepRow(
@@ -135,7 +133,7 @@ def build_assignment_report(processes, measurement, runs_per_week, runs_per_mont
     ]
     usage = []
     for number, (period, runs, denominator, denominator_name) in enumerate(periods, 1):
-        tokens = None if measurement.run_tokens is None else scaled(after) * runs
+        tokens = after * runs
         share = percent_of(tokens, denominator)
         usage.append(
             UsageRow(
