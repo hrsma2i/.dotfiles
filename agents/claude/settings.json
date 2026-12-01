@@ -12,6 +12,7 @@
     "padding": 0
   },
   "effortLevel": "medium",
+  "outputStyle": "Concise",
   "attribution": {
     "commit": "",
     "pr": ""
