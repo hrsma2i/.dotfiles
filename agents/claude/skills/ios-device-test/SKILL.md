@@ -26,6 +26,7 @@ description: "TRIGGER when: iOS アプリや ShareExtension を実機にビル�
 - 起動: `xcrun devicectl device process launch --device <UDID> --terminate-existing --payload-url <URL> <bundle id>`
 - 指定されたアプリが見つからないときは、`xcrun devicectl device info apps --device <UDID>` に **`--include-all-apps`** を付けて確認する（デフォルトは開発者署名アプリのみ表示で、App Store からインストールした Google Maps 等の市販アプリは出てこない）。これでも見つからなければ Safari で代用せずユーザーに相談する。
 - 共有シートのタップは自動化できないので、そこはユーザーに頼む。
+- ShareExtension のアプリ候補としてブラウザを挙げる場合は Safari ではなく Brave を提案する。
 
 | アプリ      | bundle id               |
 | ----------- | ----------------------- |
